@@ -1,3 +1,23 @@
+import {createHash} from 'node:crypto'
+
+const submitGuard = `
+const form = document.querySelector('form')
+if (form) {
+  const button = form.querySelector('button')
+  const label = button.textContent
+  form.addEventListener('submit', event => {
+    if (button.disabled) return event.preventDefault()
+    button.disabled = true
+    button.textContent = 'Please wait…'
+    button.setAttribute('aria-busy','true')
+  })
+  window.addEventListener('pageshow', () => {
+    button.disabled = false
+    button.textContent = label
+    button.removeAttribute('aria-busy')
+  })
+}`
+export const formScriptHash = createHash('sha256').update(submitGuard).digest('base64')
 const escapeHTML = s => String(s || '').replace(/[&<>"']/g, c=>'&#'+c.charCodeAt(0)+';')
 function shell(title,body){
 return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} · Prepora</title>
@@ -12,15 +32,18 @@ export function form(mode,next,message=''){
  const signup=mode==='signup', update=mode==='update', forgot=mode==='forgot', logout=mode==='logout'
  const title=({signup:'Create account',login:'Sign in',forgot:'Reset password',update:'Choose a new password',logout:'Sign out'})[mode]
  const url='?return_to='+encodeURIComponent(next)
+ if(mode==='sent')return shell('Check your email',`<p role="status">If this email is registered, a password reset link is on its way.</p><p>Check spam too. Open the newest link in this same browser. On a phone, you can copy the unopened link from your email and paste it into this browser’s address bar.</p><nav><a href="/login${url}&mode=forgot">Request another link</a><a href="/login${url}">Back to sign in</a></nav><script>${submitGuard}</script>`)
  const alt=!(forgot||update||logout)
  return shell(title,`${message?'<p role="alert">'+escapeHTML(message)+'</p>':''}
+ ${forgot?'<p>Enter your account email. Open the reset link in this browser, on this device.</p>':''}
  <form action="/auth/${mode}${url}" method="post">
  ${signup?'<label>Full name<input name="name" required maxlength="80" autocomplete="name"></label>':''}
  ${update||logout?'':'<label>Email<input type="email" name="email" required autocomplete="email"></label>'}
- ${forgot||logout?'':'<label>Password<input type="password" name="password" required minlength="8" maxlength="128" autocomplete="'+(mode==='login'?'current':'new')+'-password"></label>'}
+ ${forgot||logout?'':'<label>Password<input type="password" name="password" required '+(mode==='login'?'':'minlength="8" maxlength="128" ')+'autocomplete="'+(mode==='login'?'current':'new')+'-password"></label>'}
+ ${update?'<label>Confirm new password<input type="password" name="confirm" required minlength="8" maxlength="128" autocomplete="new-password"></label>':''}
  ${alt?'<p>Prepora’s owner can see your name and email in the login dashboard.</p>':''}
  <button>${forgot?'Send reset link':title}</button></form>
- <nav>${mode==='login'?'<a href="/login'+url+'&mode=signup">Create account</a><a href="/login'+url+'&mode=forgot">Forgot password?</a>':'<a href="'+(logout?'/home':'/login'+url)+'">'+(logout?'Cancel':'Back to sign in')+'</a>'}</nav>`)
+ <nav>${mode==='login'?'<a href="/login'+url+'&mode=signup">Create account</a><a href="/login'+url+'&mode=forgot">Forgot password?</a>':'<a href="'+(logout?'/home':'/login'+url)+'">'+(logout?'Cancel':'Back to sign in')+'</a>'}</nav><script>${submitGuard}</script>`)
 }
 export function dashboard(rows){
  return shell('Unique logins · '+rows.length,rows.map(r=>'<article><strong>'+escapeHTML(r.name||'Student')+'</strong><br>'+escapeHTML(r.email)+'</article>').join('')+'<a href="/home">Back to Prepora</a>')

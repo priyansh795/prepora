@@ -24,6 +24,10 @@
   ],
   "rewrites": [
     {
+      "source": "/assets/__pyq-revision-planner/node_modules/:asset*",
+      "destination": "/expo-assets/:asset*"
+    },
+    {
       "source": "/assets/:path*",
       "destination": "https://prepora.priyanshu-ku-0866.chatgpt.site/assets/:path*"
     },
@@ -71,9 +75,12 @@
       "headers": [
         {
           "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate"
+          "value": "public, max-age=86400, immutable"
         }
       ]
     }
+  ],
+  "regions": [
+    "bom1"
   ]
 }

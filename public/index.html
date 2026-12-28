@@ -1,6 +1,12 @@
 <!doctype html>
 <html lang="en">
-  <head><script>try { if (localStorage.getItem('prepora-theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch {}</script>
+  <head>
+    <script>
+      // Restore the inline reader on direct links and after sign-in.
+      const paperPath = location.pathname.match(/^\/pyq-library\/([a-zA-Z0-9_-]{20,})\/?$/);
+      if (paperPath) history.replaceState(null, '', '/pyq-library/first-year?paper=' + paperPath[1]);
+    </script>
+    <script>try { if (localStorage.getItem('prepora-theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch {}</script>
     <meta charset="utf-8" />
     <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
@@ -31,6 +37,6 @@
     <noscript> You need to enable JavaScript to run this app. </noscript>
     <!-- The root element for your Expo app. -->
     <div id="root"></div>
-  <script src="/_expo/static/js/web/__expo-metro-runtime-6e3724ee93cf01d4fc4eda69f1d718fc.js" defer></script><script src="/_expo/static/js/web/__common-15ba6083882d58d1fb1628d1a7cda439.js" defer></script><script src="/_expo/static/js/web/entry-91e9530516867387bf8afbbdf21f5fba.js" defer></script>
+  <script src="/_expo/static/js/web/__expo-metro-runtime-6e3724ee93cf01d4fc4eda69f1d718fc.js" defer></script><script src="/_expo/static/js/web/__common-15ba6083882d58d1fb1628d1a7cda439.js" defer></script><script src="/_expo/static/js/web/entry-434f49a781370094ff1d3b53a32c2873.js" defer></script>
 </body>
 </html>
